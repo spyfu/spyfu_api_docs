@@ -14,7 +14,7 @@
       "get": {
         "operationId": "AccountApi_GetApiUsageForMonth_GET",
         "summary": "API monthly usage",
-        "description": "Returns stats for API usage.",
+        "description": "Returns a single monthly usage and billing summary. baseUnits is deprecated and should be ignored for dollar-based billing.",
         "parameters": [
           {
             "name": "usageDate",
@@ -36,46 +36,45 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "month": {
-                        "type": "string",
-                        "format": "date-time"
-                      },
-                      "serviceLevelName": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "requestCount": {
-                        "type": "integer",
-                        "format": "int32"
-                      },
-                      "rowsReturned": {
-                        "type": "integer",
-                        "format": "int32"
-                      },
-                      "baseUnits": {
-                        "type": "integer",
-                        "format": "int32"
-                      },
-                      "unitsUsed": {
-                        "type": "integer",
-                        "format": "int32"
-                      },
-                      "finalCost": {
-                        "type": "number",
-                        "format": "double"
-                      },
-                      "isPaid": {
-                        "type": "boolean"
-                      }
+                  "type": "object",
+                  "properties": {
+                    "month": {
+                      "type": "string",
+                      "format": "date-time"
                     },
-                    "additionalProperties": false
-                  }
+                    "serviceLevelName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "requestCount": {
+                      "type": "integer",
+                      "format": "int32"
+                    },
+                    "rowsReturned": {
+                      "type": "integer",
+                      "format": "int32"
+                    },
+                    "baseUnits": {
+                      "type": "integer",
+                      "format": "int32",
+                      "deprecated": true,
+                      "description": "Deprecated in v2. Legacy unit allowance retained for response compatibility. Ignore this field for dollar-based billing: it does not represent the monthly dollar credit, credit applied, or credit remaining. Monthly dollar credits are handled separately in finalCost."
+                    },
+                    "unitsUsed": {
+                      "type": "integer",
+                      "format": "int32"
+                    },
+                    "finalCost": {
+                      "type": "number",
+                      "format": "double"
+                    },
+                    "isPaid": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
                 }
               }
             }
@@ -99,7 +98,7 @@
       "get": {
         "operationId": "AccountApi_GetApiUsageForMonthByDay_GET",
         "summary": "API daily usage",
-        "description": "Returns stats for API usage.",
+        "description": "Returns an array of per-method daily usage records. Each record contains day and usage counts, not monthly billing fields.",
         "parameters": [
           {
             "name": "usageDate",
@@ -125,15 +124,9 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "month": {
+                      "day": {
                         "type": "string",
                         "format": "date-time"
-                      },
-                      "serviceLevelName": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
                       },
                       "requestCount": {
                         "type": "integer",
@@ -143,7 +136,7 @@
                         "type": "integer",
                         "format": "int32"
                       },
-                      "baseUnits": {
+                      "unitsPerRow": {
                         "type": "integer",
                         "format": "int32"
                       },
@@ -151,12 +144,11 @@
                         "type": "integer",
                         "format": "int32"
                       },
-                      "finalCost": {
-                        "type": "number",
-                        "format": "double"
-                      },
-                      "isPaid": {
-                        "type": "boolean"
+                      "apiMethod": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "additionalProperties": false
@@ -184,7 +176,7 @@
       "get": {
         "operationId": "AccountApi_GetApiUsageForMonthByMethod_GET",
         "summary": "API monthly usage by method",
-        "description": "Returns stats for API usage.",
+        "description": "Returns an array of monthly usage totals by API method. Each record contains month and usage counts.",
         "parameters": [
           {
             "name": "usageDate",
@@ -210,7 +202,7 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "day": {
+                      "month": {
                         "type": "string",
                         "format": "date-time"
                       },
@@ -316,7 +308,9 @@
           },
           "baseUnits": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "deprecated": true,
+            "description": "Deprecated in v2. Legacy unit allowance retained for response compatibility. Ignore this field for dollar-based billing: it does not represent the monthly dollar credit, credit applied, or credit remaining. Monthly dollar credits are handled separately in finalCost."
           },
           "unitsUsed": {
             "type": "integer",
@@ -328,6 +322,38 @@
           },
           "isPaid": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ApiMethodUsage": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requestCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rowsReturned": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unitsPerRow": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unitsUsed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "apiMethod": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false
